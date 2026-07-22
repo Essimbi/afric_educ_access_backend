@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('badge_id')->nullable()->constrained('badges')->nullOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('controller_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->enum('result', ['valid', 'invalid', 'expired', 'disabled', 'unknown']);
+            $table->enum('result', ['valid', 'invalid', 'expired', 'badge_disabled', 'user_disabled', 'unknown']);
             $table->timestamp('scanned_at');
             $table->timestamps();
         });

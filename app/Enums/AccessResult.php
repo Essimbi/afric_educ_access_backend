@@ -7,6 +7,7 @@ enum AccessResult: string
     case Valid = 'valid';
     case Invalid = 'invalid';
     case Expired = 'expired';
-    case Disabled = 'disabled';
+    case BadgeDisabled = 'badge_disabled';
+    case UserDisabled = 'user_disabled';
     case Unknown = 'unknown';
 }

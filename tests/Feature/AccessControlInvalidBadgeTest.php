@@ -15,7 +15,7 @@ class AccessControlInvalidBadgeTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_disabled_badge_verification_returns_disabled_result(): void
+    public function test_disabled_badge_verification_returns_badge_disabled_result(): void
     {
         $admin = User::create([
             'name' => 'Admin Controller',
@@ -48,13 +48,56 @@ class AccessControlInvalidBadgeTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJson([
-                'result' => 'disabled',
+                'result' => 'badge_disabled',
             ]);
 
         $this->assertDatabaseHas('access_logs', [
             'badge_id' => $badge->id,
             'user_id' => $user->id,
-            'result' => AccessResult::Disabled->value,
+            'result' => AccessResult::BadgeDisabled->value,
+        ]);
+    }
+
+    public function test_deactivated_user_badge_verification_returns_user_disabled_result(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Controller',
+            'email' => 'admin@africeduc.org',
+            'password' => bcrypt('password'),
+            'role' => UserRole::Admin,
+            'is_active' => true,
+        ]);
+
+        $user = User::create([
+            'name' => 'Deactivated Student',
+            'email' => 'deactivated@africeduc.org',
+            'password' => bcrypt('password'),
+            'role' => UserRole::User,
+            'is_active' => false,
+        ]);
+
+        $badge = Badge::create([
+            'user_id' => $user->id,
+            'badge_uid' => '11111111-0000-0000-0000-000000000003',
+            'status' => BadgeStatus::Active,
+            'expires_at' => now()->addYear(),
+        ]);
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->postJson('/api/access/verify', [
+            'badge_uid' => '11111111-0000-0000-0000-000000000003',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'result' => 'user_disabled',
+            ]);
+
+        $this->assertDatabaseHas('access_logs', [
+            'badge_id' => $badge->id,
+            'user_id' => $user->id,
+            'result' => AccessResult::UserDisabled->value,
         ]);
     }
 
@@ -101,7 +144,7 @@ class AccessControlInvalidBadgeTest extends TestCase
         ]);
     }
 
-    public function test_deactivated_user_badge_verification_returns_disabled_result(): void
+    public function test_unknown_badge_verification_returns_unknown_result(): void
     {
         $admin = User::create([
             'name' => 'Admin Controller',
@@ -111,31 +154,22 @@ class AccessControlInvalidBadgeTest extends TestCase
             'is_active' => true,
         ]);
 
-        $user = User::create([
-            'name' => 'Deactivated Student',
-            'email' => 'deactivated@africeduc.org',
-            'password' => bcrypt('password'),
-            'role' => UserRole::User,
-            'is_active' => false,
-        ]);
-
-        $badge = Badge::create([
-            'user_id' => $user->id,
-            'badge_uid' => '11111111-0000-0000-0000-000000000003',
-            'status' => BadgeStatus::Active,
-            'expires_at' => now()->addYear(),
-        ]);
-
         Sanctum::actingAs($admin);
 
         $response = $this->postJson('/api/access/verify', [
-            'badge_uid' => '11111111-0000-0000-0000-000000000003',
+            'badge_uid' => '00000000-0000-0000-0000-000000000000',
         ]);
 
         $response->assertStatus(422)
             ->assertJson([
-                'result' => 'disabled',
+                'result' => 'unknown',
             ]);
+
+        $this->assertDatabaseHas('access_logs', [
+            'badge_id' => null,
+            'user_id' => null,
+            'result' => AccessResult::Unknown->value,
+        ]);
     }
 
     public function test_invalid_signature_qr_token_returns_invalid_result(): void

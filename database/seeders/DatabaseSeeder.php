@@ -11,7 +11,6 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -45,7 +44,7 @@ class DatabaseSeeder extends Seeder
             'expires_at' => Carbon::now()->addYear(),
         ]);
 
-        // 3. User 2 - Disabled Badge
+        // 3. User 2 - Disabled Badge (Compte actif, badge désactivé)
         $user2 = User::create([
             'name' => 'Amina Diallo (Badge Désactivé)',
             'email' => 'student2@africeduc.org',
@@ -61,7 +60,7 @@ class DatabaseSeeder extends Seeder
             'expires_at' => null,
         ]);
 
-        // 4. User 3 - Expired Badge
+        // 4. User 3 - Expired Badge (Compte actif, badge expiré)
         $user3 = User::create([
             'name' => 'Jean Nkoua (Badge Expiré)',
             'email' => 'student3@africeduc.org',
@@ -77,7 +76,23 @@ class DatabaseSeeder extends Seeder
             'expires_at' => Carbon::now()->subMonth(),
         ]);
 
-        // 5. Initial Access Audit Logs
+        // 5. User 4 - Disabled Account (Compte inactif, badge actif)
+        $user4 = User::create([
+            'name' => 'Marc Mve (Compte Inactif, Badge Actif)',
+            'email' => 'student4@africeduc.org',
+            'password' => Hash::make('Password123!'),
+            'role' => UserRole::User,
+            'is_active' => false,
+        ]);
+
+        $badge4 = Badge::create([
+            'user_id' => $user4->id,
+            'badge_uid' => '44444444-4444-4444-8444-444444444444',
+            'status' => BadgeStatus::Active,
+            'expires_at' => Carbon::now()->addYear(),
+        ]);
+
+        // 6. Initial Access Audit Logs
         AccessLog::create([
             'badge_id' => $badge1->id,
             'user_id' => $user1->id,
@@ -90,7 +105,15 @@ class DatabaseSeeder extends Seeder
             'badge_id' => $badge2->id,
             'user_id' => $user2->id,
             'controller_id' => $admin->id,
-            'result' => AccessResult::Disabled,
+            'result' => AccessResult::BadgeDisabled,
+            'scanned_at' => Carbon::now()->subHours(4),
+        ]);
+
+        AccessLog::create([
+            'badge_id' => $badge4->id,
+            'user_id' => $user4->id,
+            'controller_id' => $admin->id,
+            'result' => AccessResult::UserDisabled,
             'scanned_at' => Carbon::now()->subHours(3),
         ]);
 

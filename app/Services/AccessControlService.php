@@ -30,6 +30,7 @@ class AccessControlService
             $targetBadgeUid = $badgeUid;
         }
 
+        // 1. Signature invalide (si token QR)
         if ($invalidSignature || !$targetBadgeUid) {
             $log = AccessLog::create([
                 'badge_id' => null,
@@ -48,6 +49,7 @@ class AccessControlService
 
         $badge = Badge::with('user')->where('badge_uid', $targetBadgeUid)->first();
 
+        // 2. badge_uid introuvable en base
         if (!$badge) {
             $log = AccessLog::create([
                 'badge_id' => null,
@@ -66,18 +68,18 @@ class AccessControlService
 
         $user = $badge->user;
 
-        // Check user active status
+        // 3. user.is_active === false -> user_disabled
         if (!$user || !$user->is_active) {
             $log = AccessLog::create([
                 'badge_id' => $badge->id,
                 'user_id' => $user?->id,
                 'controller_id' => $controller?->id,
-                'result' => AccessResult::Disabled,
+                'result' => AccessResult::UserDisabled,
                 'scanned_at' => $now,
             ]);
 
             return [
-                'result' => AccessResult::Disabled->value,
+                'result' => AccessResult::UserDisabled->value,
                 'message' => 'Accès refusé : Le compte de cet utilisateur est désactivé.',
                 'user' => $user,
                 'badge' => $badge,
@@ -85,18 +87,18 @@ class AccessControlService
             ];
         }
 
-        // Check badge status
+        // 4. badge.status === disabled -> badge_disabled
         if ($badge->status === BadgeStatus::Disabled) {
             $log = AccessLog::create([
                 'badge_id' => $badge->id,
                 'user_id' => $user->id,
                 'controller_id' => $controller?->id,
-                'result' => AccessResult::Disabled,
+                'result' => AccessResult::BadgeDisabled,
                 'scanned_at' => $now,
             ]);
 
             return [
-                'result' => AccessResult::Disabled->value,
+                'result' => AccessResult::BadgeDisabled->value,
                 'message' => 'Accès refusé : Ce badge est désactivé.',
                 'user' => $user,
                 'badge' => $badge,
@@ -104,6 +106,7 @@ class AccessControlService
             ];
         }
 
+        // 5. badge.status === expired OU expires_at < now() -> expired
         if ($badge->status === BadgeStatus::Expired || ($badge->expires_at && $badge->expires_at->isPast())) {
             if ($badge->status !== BadgeStatus::Expired) {
                 $badge->update(['status' => BadgeStatus::Expired]);
@@ -126,7 +129,7 @@ class AccessControlService
             ];
         }
 
-        // Valid access
+        // 6. Sinon -> valid
         $log = AccessLog::create([
             'badge_id' => $badge->id,
             'user_id' => $user->id,

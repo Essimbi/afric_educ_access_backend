@@ -538,7 +538,7 @@
 			"name": "4. Contrôle d'Accès",
 			"item": [
 				{
-					"name": "POST Vérifier Badge Actif (UID Manuel)",
+					"name": "POST Vérifier Badge Actif (result: valid)",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -578,7 +578,7 @@
 					}
 				},
 				{
-					"name": "POST Vérifier Badge Désactivé (UID Manuel)",
+					"name": "POST Vérifier Badge Désactivé (result: badge_disabled)",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -618,7 +618,47 @@
 					}
 				},
 				{
-					"name": "POST Vérifier Badge Expiré (UID Manuel)",
+					"name": "POST Vérifier Utilisateur Désactivé (result: user_disabled)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{adminToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"badge_uid\": \"44444444-4444-4444-8444-444444444444\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/access/verify",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"access",
+								"verify"
+							]
+						}
+					}
+				},
+				{
+					"name": "POST Vérifier Badge Expiré (result: expired)",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -658,7 +698,47 @@
 					}
 				},
 				{
-					"name": "POST Vérifier Token QR Invalide",
+					"name": "POST Vérifier Badge Inconnu (result: unknown)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{adminToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"badge_uid\": \"00000000-0000-0000-0000-000000000000\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/access/verify",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"access",
+								"verify"
+							]
+						}
+					}
+				},
+				{
+					"name": "POST Vérifier Token QR Invalide (result: invalid)",
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -760,7 +840,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/access-logs?result=valid",
+							"raw": "{{baseUrl}}/access-logs?result=badge_disabled",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -770,7 +850,7 @@
 							"query": [
 								{
 									"key": "result",
-									"value": "valid"
+									"value": "badge_disabled"
 								}
 							]
 						}
