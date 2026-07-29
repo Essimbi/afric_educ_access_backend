@@ -156,4 +156,4 @@ php artisan test
 
 ## 📐 Architecture Globale
 
-Consulter la [documentation d'architecture complète](../ARCHITECTURE.md) pour les schémas d'interaction frontend/backend et le modèle de données MySQL.
+Consulter la [documentation d'architecture complète](ARCHITECTURE.md) pour les schémas d'interaction frontend/backend et le modèle de données MySQL.
