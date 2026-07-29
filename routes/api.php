@@ -23,6 +23,7 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::get('/users/me/profile', [UserController::class, 'profile']);
+    Route::patch('/users/me/profile', [UserController::class, 'updateProfile']);
     Route::get('/users/me/badge', [BadgeController::class, 'myBadge']);
 
     // Access Control (Verification)

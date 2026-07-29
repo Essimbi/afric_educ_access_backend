@@ -38,4 +38,30 @@ class UserService
         $user->update(['is_active' => false]);
         return $user;
     }
+
+    /**
+     * Met à jour le profil de l'utilisateur connecté.
+     *
+     * @throws \Illuminate\Validation\ValidationException si le mot de passe actuel est incorrect
+     */
+    public function updateProfile(User $user, array $data): User
+    {
+        $updates = [
+            'name'  => $data['name'],
+            'email' => $data['email'],
+        ];
+
+        // Changement de mot de passe — uniquement si new_password est fourni
+        if (!empty($data['new_password'])) {
+            if (!Hash::check($data['current_password'], $user->password)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'current_password' => ['Le mot de passe actuel est incorrect.'],
+                ]);
+            }
+            $updates['password'] = Hash::make($data['new_password']);
+        }
+
+        $user->update($updates);
+        return $user->fresh();
+    }
 }

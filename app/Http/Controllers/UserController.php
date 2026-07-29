@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\UserService;
@@ -76,6 +77,16 @@ class UserController extends Controller
 
         return response()->json([
             'user' => new UserResource($user),
+        ], Response::HTTP_OK);
+    }
+
+    public function updateProfile(UpdateProfileRequest $request): JsonResponse
+    {
+        $user = $this->userService->updateProfile($request->user(), $request->validated());
+
+        return response()->json([
+            'message' => 'Profil mis à jour avec succès.',
+            'user' => new UserResource($user->load('badge')),
         ], Response::HTTP_OK);
     }
 }
