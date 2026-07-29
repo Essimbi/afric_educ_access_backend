@@ -52,6 +52,42 @@ class BadgeController extends Controller
         ], Response::HTTP_OK);
     }
 
+    public function reactivate(Badge $badge): JsonResponse
+    {
+        $this->authorize('reactivate', $badge);
+
+        try {
+            $badge = $this->badgeService->reactivateBadge($badge);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json([
+                'message' => $e->getMessage()
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        return response()->json([
+            'message' => 'Badge réactivé avec succès.',
+            'badge' => new BadgeResource($badge->load('user')),
+        ], Response::HTTP_OK);
+    }
+
+    public function renew(Badge $badge): JsonResponse
+    {
+        $this->authorize('renew', $badge);
+
+        try {
+            $badge = $this->badgeService->renewBadge($badge);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json([
+                'message' => $e->getMessage()
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        return response()->json([
+            'message' => 'Badge renouvelé avec succès (nouveau QR Code généré).',
+            'badge' => new BadgeResource($badge->load('user')),
+        ], Response::HTTP_OK);
+    }
+
     public function myBadge(Request $request): JsonResponse
     {
         $badge = $this->badgeService->getUserBadge($request->user());

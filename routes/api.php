@@ -26,7 +26,7 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::get('/users/me/badge', [BadgeController::class, 'myBadge']);
 
     // Access Control (Verification)
-    Route::post('/access/verify', [AccessControlController::class, 'verify']);
+    Route::post('/access/verify', [AccessControlController::class, 'verify'])->middleware('throttle:10,1');
 
     // User Access Logs History (own logs)
     Route::get('/access-logs/me', [AccessLogController::class, 'myLogs']);
@@ -45,6 +45,8 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
         // Badge Management
         Route::post('/badges', [BadgeController::class, 'store']);
         Route::patch('/badges/{badge}/disable', [BadgeController::class, 'disable']);
+        Route::patch('/badges/{badge}/reactivate', [BadgeController::class, 'reactivate']);
+        Route::patch('/badges/{badge}/renew', [BadgeController::class, 'renew']);
 
         // Global Access Audit Logs
         Route::get('/access-logs', [AccessLogController::class, 'index']);

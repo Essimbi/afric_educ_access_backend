@@ -21,4 +21,14 @@ class BadgePolicy
     {
         return $user->isAdmin();
     }
+
+    public function reactivate(User $user, Badge $badge): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function renew(User $user, Badge $badge): bool
+    {
+        return $user->isAdmin();
+    }
 }

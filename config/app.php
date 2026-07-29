@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'badge_default_validity_days' => env('BADGE_DEFAULT_VALIDITY_DAYS', 365),
+
 ];

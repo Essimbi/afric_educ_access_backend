@@ -80,6 +80,37 @@ class BadgeService
         return $badge;
     }
 
+    public function reactivateBadge(Badge $badge): Badge
+    {
+        if ($badge->status !== BadgeStatus::Disabled) {
+            throw new InvalidArgumentException('Seul un badge désactivé peut être réactivé.');
+        }
+
+        if ($badge->expires_at && $badge->expires_at->isPast()) {
+            throw new InvalidArgumentException('Ce badge est expiré. Utilisez le renouvellement pour lui attribuer un nouveau QR Code.');
+        }
+
+        $badge->update(['status' => BadgeStatus::Active]);
+        return $badge;
+    }
+
+    public function renewBadge(Badge $badge): Badge
+    {
+        if (!$badge->expires_at || !$badge->expires_at->isPast()) {
+            throw new InvalidArgumentException('Seul un badge expiré peut être renouvelé.');
+        }
+
+        $validityDays = (int) (config('app.badge_default_validity_days') ?? env('BADGE_DEFAULT_VALIDITY_DAYS', 365));
+
+        $badge->update([
+            'badge_uid' => (string) Str::uuid(),
+            'status' => BadgeStatus::Active,
+            'expires_at' => now()->addDays($validityDays),
+        ]);
+
+        return $badge;
+    }
+
     public function getUserBadge(User $user): ?Badge
     {
         return $user->badge;
